@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leftover Chef - Smart Zero-Waste Recipe & Smart Swap Engine (SDG 12)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #fdfbf7; color: #333; line-height: 1.6; }
+
+    /* Header & Hero Illustration */
+    header { background: linear-gradient(135deg, #3d6b4c 0%, #588b68 100%); color: white; padding: 42px 20px; text-align: center; }
+    .hero-content { max-width: 920px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap; }
+    .hero-text { flex: 1; min-width: 280px; text-align: left; }
+    .hero-text h1 { margin: 0 0 10px 0; font-size: 2.5em; }
+    .hero-text p { margin: 0; font-size: 1.06em; opacity: 0.95; }
+    .sdg-badge { display: inline-block; background: #bf8b2e; color: white; font-size: 0.85em; font-weight: bold; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px; }
+    .stats-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .stat-pill { background: rgba(255,255,255,0.18); padding: 5px 12px; border-radius: 16px; font-size: 0.86em; font-weight: bold; }
+    .hero-illustration { width: 150px; height: 150px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .container { max-width: 1060px; margin: 30px auto; padding: 0 20px; }
+
+    /* Filter Box */
+    .box { background: white; padding: 28px; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); margin-bottom: 32px; }
+    .box h2 { margin-top: 0; color: #2f523a; }
+
+    /* Searchable Ingredient Menu */
+    .search-menu-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .ingredient-search-input { flex: 1; min-width: 240px; padding: 11px 15px; font-size: 15px; border: 2px solid #4a7c59; border-radius: 8px; outline: none; background: #fafdfb; }
+    .ingredient-search-input:focus { box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.15); }
+    .selected-summary { font-size: 0.92em; color: #2f523a; background: #eef5f0; padding: 8px 14px; border-radius: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .ingredients-menu { max-height: 250px; overflow-y: auto; border: 1px solid #e4ece6; border-radius: 10px; padding: 14px; background: #fcfdfb; display: flex; flex-wrap: wrap; gap: 8px; }
+    .ing-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 20px; background: #eef5f0; color: #2b4533; font-size: 13.5px; cursor: pointer; border: 1.5px solid transparent; transition: 0.15s; user-select: none; }
+    .ing-chip:hover { background: #dcebe1; }
+    .ing-chip.active { background: #3d6b4c; color: white; border-color: #2f523a; font-weight: bold; }
+    .ing-chip input { display: none; }
+
+    /* Custom Text Input */
+    .custom-input-group { margin-top: 18px; padding-top: 18px; border-top: 1px dashed #ddd; }
+    .custom-input-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #444; }
+    .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"].text-box { flex: 1; min-width: 240px; padding: 12px 15px; font-size: 15px; border: 2px solid #dcebe1; border-radius: 8px; outline: none; transition: 0.2s; }
+    input[type="text"].text-box:focus { border-color: #4a7c59; }
+
+    .btn-primary { background-color: #e07a5f; color: white; border: none; padding: 12px 26px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .btn-primary:hover { background-color: #d06549; transform: translateY(-1px); }
+    .btn-reset { background-color: #8d99ae; color: white; border: none; padding: 12px 18px; font-size: 15px; border-radius: 8px; cursor: pointer; }
+    .btn-reset:hover { background-color: #768296; }
+    .btn-mini { background: none; border: 1px solid #3d6b4c; color: #3d6b4c; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .btn-mini:hover { background: #3d6b4c; color: white; }
+
+    /* Notice Banner (Never Empty) */
+    .fallback-notice { background: #fff9db; border-left: 4px solid #e67700; color: #5c3c00; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.95em; }
+
+    /* Recipe Grid & Cards */
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 22px; }
+    .card { background: white; border: 1px solid #eee; border-radius: 12px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+    .card.swap-highlight { border: 2px solid #fcc419; }
+    .card-illustration { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 60px; }
+    .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag { background: #4a7c59; color: white; font-size: 12px; padding: 3px 9px; border-radius: 4px; font-weight: bold; }
+    .swap-badge { background: #fff3bf; color: #7c4d00; border: 1px solid #ffd43b; font-size: 12.5px; padding: 7px 10px; border-radius: 6px; margin-bottom: 10px; font-weight: 600; }
+    .card h3 { margin: 0 0 8px 0; font-size: 1.2em; color: #222; }
+    .card p { margin: 0 0 12px 0; font-size: 0.93em; color: #555; }
+    .card-btn { margin-top: auto; background: #eef5f0; color: #3d6b4c; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s; }
+    .card-btn:hover { background: #4a7c59; color: white; }
+
+    /* Modal */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+    .modal-content { background: white; max-width: 560px; width: 100%; border-radius: 16px; padding: 30px; position: relative; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: popIn 0.25s ease; }
+    @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .close-btn { position: absolute; top: 18px; right: 20px; font-size: 26px; background: none; border: none; color: #888; cursor: pointer; }
+    .close-btn:hover { color: #222; }
+    .modal-steps { padding-left: 20px; color: #333; }
+    .modal-steps li { margin-bottom: 10px; }
+
+    footer { text-align: center; padding: 30px 20px; color: #777; font-size: 0.9em; margin-top: 50px; border-top: 1px solid #eee; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="hero-content">
+      <div class="hero-text">
+        <span class="sdg-badge">🌱 UN SDG 12.3: Halve Global Food Waste</span>
+        <h1>Leftover Chef</h1>
+        <p>Search or select from 105 common leftover ingredients and 136 zero-waste recipes—powered by Smart Ingredient Substitution so you never hit an empty screen.</p>
+        <div class="stats-bar">
+          <span class="stat-pill" id="statIngredients">🥕 105 Ingredients</span>
+          <span class="stat-pill" id="statRecipes">🍳 136 Recipes</span>
+          <span class="stat-pill">🔄 12 Smart Swap Categories</span>
+        </div>
+      </div>
+      <div class="hero-illustration">
+        <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="55" r="35" fill="#FDFBF7"/>
+          <path d="M22 55H78C78 70.464 65.464 83 50 83C34.536 83 22 70.464 22 55Z" fill="#E07A5F"/>
+          <rect x="16" y="51" width="68" height="6" rx="3" fill="#2F523A"/>
+          <path d="M40 38C40 32 45 30 45 24" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          <path d="M55 40C55 34 60 32 60 26" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="38" cy="46" r="6" fill="#F2CC8F"/>
+          <circle cx="58" cy="45" r="7" fill="#81B29A"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Ingredient Filter Box with Searchable Menu -->
+    <div class="box">
+      <h2>1. Search & Select Leftover Ingredients</h2>
+
+      <div class="search-menu-bar">
+        <input type="text" id="ingredientMenuSearch" class="ingredient-search-input" placeholder="🔎 Filter 105 ingredients (e.g., rice, eggs, bok choy, oat milk, udon, tofu)..." oninput="renderIngredientMenu()">
+      </div>
+
+      <div class="selected-summary">
+        <span id="selectedCountText">Selected from menu: 0 of 105 ingredients</span>
+        <button type="button" class="btn-mini" onclick="clearMenuSelection()">Clear Menu Selection</button>
+      </div>
+
+      <div class="ingredients-menu" id="ingredientMenuList"></div>
+
+      <div class="custom-input-group">
+        <label for="customIngredient">Or type any ingredients directly (supports Smart Swap & multiple items separated by commas):</label>
+        <div class="input-row">
+          <input type="text" id="customIngredient" class="text-box" placeholder="e.g., oat milk, bok choy, soy milk, turkey">
+          <button class="btn-primary" onclick="filterRecipes()">🔍 Match & Smart Swap</button>
+          <button class="btn-reset" onclick="resetSearch()">Reset All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recipe Display Section -->
+    <div class="section-header">
+      <h2 id="resultTitle">2. Zero-Waste Recipe Database</h2>
+    </div>
+    <div id="fallbackNoticeArea"></div>
+    <div class="recipe-grid" id="recipeList"></div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="recipeModal" onclick="closeModalOnBg(event)">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Created for Web Programming Final Project • Supporting UN Sustainable Development Goal 12.3 (Halve Global Food Waste)</p>
+  </footer>
+
+  <script>
+    // 1. 105 Common Leftover Ingredients Catalog
+    const ingredientCatalog = [
+      { key: "rice", label: "🍚 Rice" },
+      { key: "brown rice", label: "🍚 Brown Rice" },
+      { key: "noodles", label: "🍜 Noodles" },
+      { key: "udon", label: "🍜 Udon" },
+      { key: "ramen", label: "🍜 Ramen" },
+      { key: "pasta", label: "🍝 Pasta" },
+      { key: "spaghetti", label: "🍝 Spaghetti" },
+      { key: "macaroni", label: "🍝 Macaroni" },
+      { key: "bread", label: "🍞 Bread" },
+      { key: "baguette", label: "🥖 Baguette" },
+      { key: "croissant", label: "🥐 Croissant" },
+      { key: "bagel", label: "🥯 Bagel" },
+      { key: "tortilla", label: "🫓 Tortilla" },
+      { key: "pita", label: "🫓 Pita Bread" },
+      { key: "oats", label: "🥣 Oats" },
+      { key: "quinoa", label: "🌾 Quinoa" },
+      { key: "couscous", label: "🌾 Couscous" },
+      { key: "flour", label: "🌾 Flour" },
+      { key: "dumpling wrapper", label: "🥟 Dumpling Wrapper" },
+      { key: "rice cake", label: "🍡 Rice Cake" },
+
+      { key: "eggs", label: "🥚 Eggs" },
+      { key: "chicken", label: "🍗 Chicken" },
+      { key: "turkey", label: "🦃 Turkey" },
+      { key: "duck", label: "🦆 Duck" },
+      { key: "pork", label: "🥩 Pork" },
+      { key: "beef", label: "🍖 Beef" },
+      { key: "lamb", label: "🍖 Lamb" },
+      { key: "bacon", label: "🥓 Bacon" },
+      { key: "ham", label: "🍖 Ham" },
+      { key: "sausage", label: "🌭 Sausage" },
+      { key: "meatballs", label: "🧆 Meatballs" },
+      { key: "tuna", label: "🐟 Tuna" },
+      { key: "salmon", label: "🍣 Salmon" },
+      { key: "cod", label: "🐟 White Fish / Cod" },
+      { key: "shrimp", label: "🍤 Shrimp" },
+      { key: "crab stick", label: "🦀 Crab Stick" },
+      { key: "squid", label: "🦑 Squid" },
+      { key: "tofu", label: "🧈 Tofu" },
+      { key: "tempeh", label: "🧱 Tempeh" },
+      { key: "edamame", label: "🫛 Edamame" },
+      { key: "beans", label: "🫘 Beans" },
+      { key: "chickpeas", label: "🫘 Chickpeas" },
+      { key: "lentils", label: "🫘 Lentils" },
+
+      { key: "cabbage", label: "🥬 Cabbage" },
+      { key: "napa cabbage", label: "🥬 Napa Cabbage" },
+      { key: "bok choy", label: "🥬 Bok Choy" },
+      { key: "spinach", label: "🌿 Spinach" },
+      { key: "kale", label: "🥬 Kale" },
+      { key: "lettuce", label: "🥗 Lettuce" },
+      { key: "broccoli", label: "🥦 Broccoli" },
+      { key: "cauliflower", label: "🥦 Cauliflower" },
+      { key: "carrot", label: "🥕 Carrot" },
+      { key: "onion", label: "🧅 Onion" },
+      { key: "green onion", label: "🌱 Green Onion" },
+      { key: "leek", label: "🌱 Leek" },
+      { key: "garlic", label: "🧄 Garlic" },
+      { key: "ginger", label: "🫚 Ginger" },
+      { key: "potato", label: "🥔 Potato" },
+      { key: "sweet potato", label: "🍠 Sweet Potato" },
+      { key: "pumpkin", label: "🎃 Pumpkin" },
+      { key: "taro", label: "🥔 Taro" },
+      { key: "radish", label: "🥕 Daikon Radish" },
+      { key: "tomato", label: "🍅 Tomato" },
+      { key: "cherry tomato", label: "🍅 Cherry Tomato" },
+      { key: "mushroom", label: "🍄 Mushroom" },
+      { key: "enoki mushroom", label: "🍄 Enoki Mushroom" },
+      { key: "bell pepper", label: "🫑 Bell Pepper" },
+      { key: "cucumber", label: "🥒 Cucumber" },
+      { key: "zucchini", label: "🥒 Zucchini" },
+      { key: "eggplant", label: "🍆 Eggplant" },
+      { key: "corn", label: "🌽 Corn" },
+      { key: "celery", label: "🥬 Celery" },
+      { key: "asparagus", label: "🌿 Asparagus" },
+      { key: "green beans", label: "🫛 Green Beans" },
+      { key: "bean sprouts", label: "🌱 Bean Sprouts" },
+      { key: "kimchi", label: "🌶️ Kimchi" },
+      { key: "peppers", label: "🌶️ Chili Peppers" },
+
+      { key: "cheese", label: "🧀 Cheese" },
+      { key: "cream cheese", label: "🧀 Cream Cheese" },
+      { key: "milk", label: "🥛 Milk" },
+      { key: "soy milk", label: "🥛 Soy Milk" },
+      { key: "oat milk", label: "🥛 Oat Milk" },
+      { key: "yogurt", label: "🍨 Yogurt" },
+      { key: "butter", label: "🧈 Butter" },
+      { key: "cream", label: "🥛 Heavy Cream" },
+
+      { key: "banana", label: "🍌 Banana" },
+      { key: "apple", label: "🍎 Apple" },
+      { key: "pear", label: "🍐 Pear" },
+      { key: "lemon", label: "🍋 Lemon" },
+      { key: "orange", label: "🍊 Orange" },
+      { key: "avocado", label: "🥑 Avocado" },
+      { key: "berries", label: "🍓 Berries" },
+      { key: "mango", label: "🥭 Mango" },
+      { key: "pineapple", label: "🍍 Pineapple" },
+
+      { key: "curry", label: "🍛 Leftover Curry" },
+      { key: "soup", label: "🍲 Leftover Soup" },
+      { key: "tomato sauce", label: "🍅 Tomato Sauce" },
+      { key: "pesto", label: "🌿 Pesto" },
+      { key: "soy sauce", label: "🫙 Soy Sauce" },
+      { key: "mayonnaise", label: "🥫 Mayonnaise" },
+      { key: "peanut butter", label: "🥜 Peanut Butter" },
+      { key: "jam", label: "🍓 Jam" },
+      { key: "honey", label: "🍯 Honey" },
+      { key: "seaweed", label: "🍙 Seaweed" },
+      { key: "nuts", label: "🥜 Nuts" }
+    ];
+
+    // Typo & alias normalizer
+    const typoAliases = {
+      "oat malk": "oat milk",
+      "oatmilk": "oat milk",
+      "soy malk": "soy milk",
+      "soymilk": "soy milk",
+      "malk": "milk",
+      "bokchoy": "bok choy",
+      "egg": "eggs",
+      "tomatoes": "tomato",
+      "potatoes": "potato",
+      "noodle": "noodles",
+      "carrots": "carrot"
+    };
+
+    function normalizeInputToken(raw) {
+      const cleaned = raw.trim().toLowerCase();
+      return typoAliases[cleaned] || cleaned;
+    }
+
+    // 2. 12 Smart Ingredient Substitution Groups
+    const substitutionGroups = [
+      { category: "Leafy Greens", items: ["spinach", "cabbage", "napa cabbage", "bok choy", "kale", "lettuce"] },
+      { category: "Noodles & Pasta", items: ["noodles", "udon", "ramen", "pasta", "spaghetti", "macaroni"] },
+      { category: "Grains & Rice", items: ["rice", "brown rice", "quinoa", "couscous"] },
+      { category: "Bread & Wraps", items: ["bread", "baguette", "croissant", "bagel", "tortilla", "pita"] },
+      { category: "Poultry & Meat", items: ["chicken", "turkey", "duck", "pork", "beef", "lamb", "ham", "bacon", "sausage", "meatballs"] },
+      { category: "Seafood", items: ["tuna", "salmon", "cod", "shrimp", "crab stick", "squid"] },
+      { category: "Plant Protein", items: ["tofu", "tempeh", "edamame", "beans", "chickpeas", "lentils"] },
+      { category: "Milk & Plant Milk", items: ["milk", "soy milk", "oat milk", "cream", "yogurt"] },
+      { category: "Starchy Root Veggies", items: ["potato", "sweet potato", "pumpkin", "taro", "radish"] },
+      { category: "Mushrooms", items: ["mushroom", "enoki mushroom"] },
+      { category: "Quick-Cook Veggies", items: ["zucchini", "cucumber", "bell pepper", "asparagus", "green beans", "bean sprouts", "celery", "broccoli", "cauliflower"] },
+      { category: "Sweet Fruits", items: ["banana", "apple", "pear", "mango", "berries", "pineapple", "orange"] }
+    ];
+
+    // Check if user's ingredient can substitute a recipe's required ingredient
+    function findInputSmartSwap(userIng, recipeNeeds) {
+      const alreadyHasExact = recipeNeeds.some(need => need.toLowerCase() === userIng);
+      if (alreadyHasExact) return null;
+
+      for (const group of substitutionGroups) {
+        const userInGroup = group.items.some(g => g === userIng || g.includes(userIng) || userIng.includes(g));
+        if (!userInGroup) continue;
+        const matchedTarget = recipeNeeds.find(need =>
+          group.items.some(g => g === need.toLowerCase()) && need.toLowerCase() !== userIng
+        );
+        if (matchedTarget) {
+          return {
+            type: "input",
+            text: `Use your ${userIng} instead of ${matchedTarget}`,
+            from: userIng,
+            to: matchedTarget
+          };
+        }
+      }
+      return null;
+    }
+
+    // ALSO check if the recipe has OTHER ingredients the user did NOT select, and suggest smart swaps for them!
+    function findMissingIngredientSwap(allSelected, recipeNeeds) {
+      const missingNeeds = recipeNeeds.filter(need => !allSelected.includes(need.toLowerCase()));
+      for (const missing of missingNeeds) {
+        const mLower = missing.toLowerCase();
+        for (const group of substitutionGroups) {
+          if (group.items.includes(mLower)) {
+            const alternatives = group.items.filter(i => i !== mLower).slice(0, 2);
+            if (alternatives.length > 0) {
+              return {
+                type: "missing",
+                text: `Missing ${mLower}? Swap with ${alternatives.join(" or ")}`,
+                from: alternatives.join(" or "),
+                to: mLower
+              };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    // 3. 52 Hand-Crafted Signature Leftover Recipes
+    const signatureRecipes = [
+      { id: 1, name: "Golden Egg Fried Rice", icon: "🍳", bgColor: "#fff3cd", need: ["rice", "eggs", "green onion", "carrot", "soy sauce"], time: "10 mins", desc: "Turn dry overnight cold rice into a restaurant-style savory dish.", steps: ["Beat 2 eggs in a bowl with a pinch of salt.", "Heat oil in a pan over medium-high heat and scramble the eggs until half-cooked.", "Add cold leftover rice and break up clumps with a spatula.", "Stir-fry for 3-4 minutes, season with soy sauce and green onion, and serve hot."] },
+      { id: 2, name: "French Toast Bread Pudding", icon: "🍞", bgColor: "#fce8d5", need: ["bread", "eggs", "milk", "butter"], time: "20 mins", desc: "Give stale bread crusts or dry slices a sweet, custard-like second life.", steps: ["Cut leftover or stale bread slices into bite-sized cubes and place in a baking dish.", "Whisk together eggs, milk, melted butter, and a touch of sugar or honey.", "Pour over the bread cubes and soak for 5 minutes.", "Bake at 180°C for 15 minutes (or air-fry for 10 mins) until golden."] },
+      { id: 3, name: "Japanese Cabbage Pancake", icon: "🥬", bgColor: "#e2f0d9", need: ["cabbage", "eggs", "flour", "mayonnaise"], time: "15 mins", desc: "A crispy, hearty savory pancake that uses up half a head of leftover cabbage.", steps: ["Finely shred leftover cabbage leaves into thin strips.", "Mix shredded cabbage with eggs, flour, and a splash of water.", "Pan-fry on medium heat for 4-5 minutes per side until golden brown.", "Drizzle with mayonnaise or sauce and serve warm."] },
+      { id: 4, name: "Sweet Banana Milk Smoothie", icon: "🍌", bgColor: "#fff9db", need: ["banana", "milk", "yogurt", "honey"], time: "3 mins", desc: "Overripe brown-spotted bananas are sweetest—never throw them away!", steps: ["Peel 1 or 2 overripe bananas (frozen chunks work great for a thicker texture).", "Add bananas, milk, and optional yogurt or honey to a blender.", "Blend until smooth and creamy.", "Pour into a glass and enjoy immediately."] },
+      { id: 5, name: "Creamy Potato & Cheese Soup", icon: "🥔", bgColor: "#f3e8ff", need: ["potato", "milk", "cheese", "butter"], time: "15 mins", desc: "Warm, comforting soup made from soft potatoes and leftover cheese.", steps: ["Dice leftover potatoes into small cubes so they cook quickly.", "Simmer potatoes until tender, then mash with butter and milk.", "Stir in cheese until melted and season with salt and black pepper.", "Serve hot with toast or crackers."] },
+      { id: 6, name: "Tomato & Egg Stir-Fry", icon: "🍅", bgColor: "#ffe3e3", need: ["tomato", "eggs", "rice", "green onion"], time: "8 mins", desc: "A classic, juicy dish that rescues soft, overripe tomatoes.", steps: ["Cut tomatoes into wedges and beat eggs with a pinch of salt.", "Scramble eggs in a hot oiled pan until just set, then set aside.", "Stir-fry tomatoes for 2 minutes until juicy, then return eggs and toss gently.", "Serve over warm rice."] },
+      { id: 7, name: "Crispy Cheesy Potato Hash", icon: "🧀", bgColor: "#fff0db", need: ["potato", "eggs", "cheese"], time: "15 mins", desc: "Golden pan-fried potato cubes topped with melted cheese and an egg.", steps: ["Dice leftover potatoes into small 1cm cubes.", "Pan-fry in oil over medium heat for 8-10 minutes until crispy.", "Sprinkle cheese on top and crack an egg in the center.", "Cover with a lid for 2 minutes until egg white sets and cheese melts."] },
+      { id: 8, name: "5-Minute Pizza Toast", icon: "🍕", bgColor: "#ffebe6", need: ["bread", "tomato", "cheese", "tomato sauce"], time: "5 mins", desc: "Transform the last slices of bread into a quick mini pizza.", steps: ["Spread tomato sauce or layer sliced tomatoes onto bread slices.", "Top generously with cheese and any leftover veggies.", "Toast or air-fry at 180°C for 4-5 minutes until bubbly.", "Slice and serve immediately."] },
+      { id: 9, name: "Shredded Chicken & Onion Rice Bowl", icon: "🍗", bgColor: "#fff4e6", need: ["chicken", "onion", "eggs", "rice", "soy sauce"], time: "12 mins", desc: "Turn leftover roast or boiled chicken into a savory rice bowl.", steps: ["Slice onion thinly and shred cooked leftover chicken.", "Simmer onion with a splash of water and soy sauce for 3 minutes.", "Add chicken, pour beaten eggs over top, cover for 1 minute, and slide over rice."] },
+      { id: 10, name: "Quick Veggie Stir-Fried Noodles", icon: "🍜", bgColor: "#e6fcf5", need: ["noodles", "cabbage", "carrot", "onion", "soy sauce"], time: "10 mins", desc: "Clear out leftover half-vegetables from the crisper with cooked noodles.", steps: ["Slice cabbage, carrots, and onion into thin strips.", "Stir-fry vegetables in a hot pan for 3 minutes until crisp-tender.", "Toss in cooked noodles with soy sauce and stir-fry for 2 minutes."] },
+      { id: 11, name: "Crispy Tuna & Corn Melt Sandwich", icon: "🥪", bgColor: "#e7f5ff", need: ["tuna", "corn", "bread", "cheese", "mayonnaise"], time: "8 mins", desc: "Use up canned tuna and sweet corn for a protein-packed hot sandwich.", steps: ["Mix drained tuna, corn, and a spoonful of mayonnaise or pepper.", "Spread onto bread, add cheese, and top with a second slice.", "Pan-toast on low heat for 2-3 minutes per side until golden and melty."] },
+      { id: 12, name: "Caramelized Onion & Cheese Omelette", icon: "🧅", bgColor: "#f8f0fc", need: ["onion", "eggs", "cheese", "butter"], time: "10 mins", desc: "A single leftover half-onion adds rich sweetness to an omelette.", steps: ["Thinly slice onion and sauté on medium-low heat until soft and golden.", "Pour beaten eggs over the onions and sprinkle cheese on one half.", "Fold in half once edges set and serve warm."] },
+      { id: 13, name: "Garlic Spinach & Egg Scramble", icon: "🌿", bgColor: "#ebfbee", need: ["spinach", "eggs", "garlic"], time: "7 mins", desc: "Rescue wilting spinach leaves in minutes with garlic and eggs.", steps: ["Mince garlic and rinse spinach leaves.", "Sauté garlic in oil for 30 seconds, then toss in spinach until wilted.", "Pour in beaten eggs, scramble gently until cooked, and season to taste."] },
+      { id: 14, name: "Leftover Curry Baked Rice", icon: "🍛", bgColor: "#fff3bf", need: ["curry", "rice", "cheese"], time: "15 mins", desc: "Give leftover curry and rice a bubbly cheese crust.", steps: ["Loosen leftover rice with a little water or oil and spread in a dish.", "Spoon leftover curry over the rice and top with cheese.", "Bake or air-fry at 190°C for 8-10 minutes until golden and bubbling."] },
+      { id: 15, name: "Savory Tofu & Mushroom Stir-Fry", icon: "🧈", bgColor: "#f1f3f5", need: ["tofu", "mushroom", "garlic", "green onion", "soy sauce"], time: "12 mins", desc: "Turn half a block of tofu and leftover mushrooms into a comforting dish.", steps: ["Cube tofu and slice mushrooms.", "Pan-sear tofu until lightly golden, then set aside.", "Stir-fry garlic and mushrooms, return tofu, add soy sauce, and top with green onion."] },
+      { id: 16, name: "Crispy Tortilla Quesadilla", icon: "🫓", bgColor: "#fff4e6", need: ["tortilla", "cheese", "chicken", "corn", "bell pepper"], time: "8 mins", desc: "A fast folded quesadilla for leftover tortillas, cheese, and fillings.", steps: ["Place a tortilla in a skillet over medium-low heat.", "Add cheese and leftover chicken, corn, or peppers on one half, then fold over.", "Cook 2-3 minutes per side until crisp and melted, then slice."] },
+      { id: 17, name: "Broccoli & Bacon Pasta Toss", icon: "🍝", bgColor: "#e3fafc", need: ["pasta", "broccoli", "bacon", "garlic"], time: "12 mins", desc: "Combine cooked pasta, leftover broccoli florets, and smoky bacon.", steps: ["Chop bacon and cut broccoli into bite-sized florets.", "Crisp bacon in a pan, add garlic and broccoli with a splash of water to steam briefly.", "Toss in cooked pasta with olive oil and black pepper until warmed through."] },
+      { id: 18, name: "Baked Sweet Potato Mash", icon: "🍠", bgColor: "#ffe8cc", need: ["sweet potato", "butter", "milk", "honey"], time: "10 mins", desc: "Turn leftover roasted or boiled sweet potatoes into a creamy side.", steps: ["Scoop or peel cooked sweet potatoes into a bowl.", "Mash with butter, a splash of milk, and optional honey or cinnamon.", "Serve warm for breakfast or as a side."] },
+      { id: 19, name: "Cinnamon Apple Oatmeal Bowl", icon: "🍎", bgColor: "#ffe3e3", need: ["apple", "oats", "milk", "honey"], time: "8 mins", desc: "Soften leftover apples in warm oats for a cozy bowl.", steps: ["Dice leftover apple into small pieces.", "Simmer oats with milk or water for 4-5 minutes.", "Stir in diced apple during the last 2 minutes until tender."] },
+      { id: 20, name: "Pork & Cabbage Dumpling Skillet", icon: "🥟", bgColor: "#f8f9fa", need: ["pork", "cabbage", "garlic", "green onion", "ginger", "soy sauce"], time: "12 mins", desc: "Use leftover pork and cabbage for a juicy savory skillet.", steps: ["Finely chop cabbage, garlic, ginger, and green onion, then mix with pork.", "Season with soy sauce and pepper.", "Pan-fry over medium heat until cooked through and browned."] },
+      { id: 21, name: "Beef & Bell Pepper Stir-Fry", icon: "🫑", bgColor: "#ebfbee", need: ["beef", "bell pepper", "onion", "garlic", "soy sauce"], time: "10 mins", desc: "Reheat leftover cooked beef quickly with crisp bell peppers and onions.", steps: ["Slice leftover beef, bell pepper, and onion into thin strips.", "Stir-fry bell pepper and onion for 2-3 minutes.", "Add garlic, sliced beef, and soy sauce just long enough to warm through."] },
+      { id: 22, name: "Refreshing Cucumber & Yogurt Dip", icon: "🥒", bgColor: "#e6fcf5", need: ["cucumber", "yogurt", "lemon", "garlic"], time: "5 mins", desc: "Cool down crisp cucumber and leftover yogurt with lemon.", steps: ["Grate or finely dice cucumber and pat dry.", "Stir into plain yogurt with grated garlic, lemon juice, and a pinch of salt.", "Serve chilled with bread, crackers, or veggie sticks."] },
+      { id: 23, name: "Ham & Cheese Breakfast Wrap", icon: "🌯", bgColor: "#fff9db", need: ["ham", "cheese", "eggs", "tortilla"], time: "8 mins", desc: "Roll leftover ham slices and cheese with scrambled eggs inside a wrap.", steps: ["Scramble eggs in a non-stick pan until softly set.", "Layer ham, cheese, and warm eggs onto a tortilla.", "Roll tightly and toast briefly in the pan if desired."] },
+      { id: 24, name: "Avocado & Egg Toast", icon: "🥑", bgColor: "#d3f9d8", need: ["avocado", "eggs", "bread", "lemon"], time: "7 mins", desc: "Mash ripe avocado with lemon juice and top toasted bread with an egg.", steps: ["Toast slices of bread until golden.", "Mash ripe avocado with lemon juice, salt, and pepper, then spread on toast.", "Top with a fried or boiled egg and serve."] },
+      { id: 25, name: "Mushroom & Cheese Quesadilla", icon: "🍄", bgColor: "#f3f0ff", need: ["mushroom", "cheese", "tortilla"], time: "10 mins", desc: "Sauté leftover mushrooms until savory and pair with melted cheese.", steps: ["Slice mushrooms and sauté until moisture evaporates and edges brown.", "Place mushrooms and cheese on a tortilla and fold in half.", "Toast in the skillet for 2-3 minutes per side until cheese melts."] },
+      { id: 26, name: "Leftover Soup Noodle Bowl", icon: "🍲", bgColor: "#fff0f6", need: ["soup", "noodles", "spinach", "green onion"], time: "6 mins", desc: "Turn leftover broth or soup into a hearty noodle bowl.", steps: ["Bring leftover soup to a gentle simmer in a pot.", "Add cooked noodles and fresh spinach leaves.", "Simmer 2-3 minutes until hot and greens are tender."] },
+      { id: 27, name: "Banana Oat Pancakes", icon: "🥞", bgColor: "#fff9db", need: ["banana", "oats", "eggs", "berries"], time: "12 mins", desc: "Naturally sweet pancakes using ripe bananas, oats, and eggs.", steps: ["Mash ripe bananas smoothly and whisk with eggs and oats.", "Scoop small rounds onto a lightly greased pan over medium-low heat.", "Cook 2-3 minutes per side until golden and top with berries if available."] },
+      { id: 28, name: "Garlic Butter Bread Croutons", icon: "🧄", bgColor: "#fff4e6", need: ["bread", "butter", "garlic"], time: "10 mins", desc: "Turn drying bread into crunchy garlic croutons for soup or salad.", steps: ["Cut leftover bread into bite-sized cubes.", "Melt butter with minced garlic over low heat until fragrant.", "Toss bread cubes in the garlic butter and toast until golden and crisp."] },
+      { id: 29, name: "Lemon Chicken & Rice Skillet", icon: "🍋", bgColor: "#fff9db", need: ["chicken", "rice", "lemon", "garlic"], time: "10 mins", desc: "Brighten up leftover chicken and rice with fresh lemon and garlic.", steps: ["Shred or dice leftover cooked chicken.", "Sauté garlic briefly, add chicken and leftover rice, and heat through.", "Finish off the heat with fresh lemon juice and black pepper."] },
+      { id: 30, name: "Tomato & Tuna Pasta", icon: "🍝", bgColor: "#ffe3e3", need: ["pasta", "tuna", "tomato", "garlic"], time: "10 mins", desc: "A quick pasta using canned tuna and leftover tomatoes.", steps: ["Dice tomatoes and mince garlic.", "Sauté garlic and tomatoes for 3-4 minutes until soft.", "Stir in drained tuna and cooked pasta, toss well, and season."] },
+      { id: 31, name: "Cabbage & Potato Patties", icon: "🥔", bgColor: "#e2f0d9", need: ["potato", "cabbage", "eggs", "flour"], time: "15 mins", desc: "Crispy pan-fried patties made from leftover potatoes and cabbage.", steps: ["Finely shred cabbage and mix with mashed leftover potatoes, egg, and flour.", "Shape into small flat patties.", "Pan-fry over medium heat for 4 minutes per side until golden."] },
+      { id: 32, name: "Cheesy Broccoli Rice Bake", icon: "🥦", bgColor: "#d3f9d8", need: ["broccoli", "rice", "cheese", "milk", "cream"], time: "15 mins", desc: "A cozy one-dish bake for leftover rice, broccoli, and cheese.", steps: ["Chop leftover broccoli into small bite-sized pieces.", "Stir rice, broccoli, milk or cream, and half the cheese in a baking dish.", "Top with remaining cheese and bake or air-fry until melted and golden."] },
+      { id: 33, name: "Ham & Corn Fried Rice", icon: "🌽", bgColor: "#fff3bf", need: ["rice", "ham", "corn", "eggs"], time: "10 mins", desc: "Colorful fried rice using leftover ham, corn, and rice.", steps: ["Dice leftover ham and scramble eggs in a hot pan.", "Add cold leftover rice and corn, stir-frying over medium-high heat.", "Season with soy sauce and pepper, toss evenly, and serve."] },
+      { id: 34, name: "Spiced Potato & Carrot Curry Bowl", icon: "🥕", bgColor: "#ffe8cc", need: ["potato", "carrot", "curry", "rice"], time: "10 mins", desc: "Stretch leftover curry further by simmering diced potatoes and carrots.", steps: ["Dice potatoes and carrots into small pieces so they cook fast.", "Simmer in a little water until tender, then stir in leftover curry.", "Warm through and serve over steamed rice."] },
+      { id: 35, name: "Yogurt & Banana Oat Parfait", icon: "🍨", bgColor: "#f8f0fc", need: ["yogurt", "banana", "oats", "apple", "berries", "nuts"], time: "5 mins", desc: "No-cook breakfast or snack layering yogurt, fruit, and oats.", steps: ["Slice leftover banana or dice apple/berries.", "Layer yogurt, oats, fruit, and optional nuts in a glass or bowl.", "Repeat layers and enjoy right away."] },
+      { id: 36, name: "Pork & Bell Pepper Rice Bowl", icon: "🍖", bgColor: "#ffe8cc", need: ["pork", "bell pepper", "onion", "rice", "soy sauce"], time: "10 mins", desc: "Turn leftover pork and bell peppers into a quick rice bowl.", steps: ["Slice leftover pork, bell pepper, and onion into bite-sized pieces.", "Stir-fry onion and bell pepper for 2 minutes, then add pork and soy sauce.", "Spoon over warm rice and serve."] },
+      { id: 37, name: "Kimchi & Rice Fried Skillet", icon: "🌶️", bgColor: "#ffe3e3", need: ["kimchi", "rice", "eggs", "pork", "bacon", "green onion"], time: "10 mins", desc: "Tangy, savory fried rice that uses up leftover kimchi and rice.", steps: ["Chop leftover kimchi and any optional pork or bacon.", "Stir-fry kimchi and meat in a pan for 2-3 minutes.", "Add cold rice, mix well, and top with a fried egg and green onion."] },
+      { id: 38, name: "Salmon & Rice Donburi Bowl", icon: "🍣", bgColor: "#ffe8cc", need: ["salmon", "rice", "green onion", "seaweed", "cucumber"], time: "8 mins", desc: "Flake leftover cooked salmon over rice with crisp veggies and seaweed.", steps: ["Flake leftover salmon into bite-sized chunks and slice cucumber.", "Spoon warm rice into a bowl and arrange salmon and cucumber on top.", "Add shredded seaweed or green onion and drizzle lightly with soy sauce."] },
+      { id: 39, name: "Shrimp & Garlic Noodle Toss", icon: "🍤", bgColor: "#e7f5ff", need: ["shrimp", "garlic", "noodles", "pasta", "butter"], time: "10 mins", desc: "Quick garlic-butter tossed noodles or pasta with leftover shrimp.", steps: ["Mince garlic and warm leftover cooked shrimp.", "Melt butter in a pan, sauté garlic briefly, and toss in shrimp.", "Add cooked noodles or pasta, toss to coat, and season with pepper."] },
+      { id: 40, name: "Cauliflower & Cheese Skillet", icon: "🥦", bgColor: "#f1f3f5", need: ["cauliflower", "cheese", "garlic", "butter"], time: "12 mins", desc: "Roast or pan-sear leftover cauliflower florets and melt cheese over top.", steps: ["Cut cauliflower into small florets so they cook evenly.", "Pan-sear with butter and garlic for 6-8 minutes until tender and browned.", "Sprinkle cheese on top, cover for 1 minute to melt, and serve."] },
+      { id: 41, name: "Zucchini & Egg Frittata", icon: "🥒", bgColor: "#ebfbee", need: ["zucchini", "eggs", "cheese", "onion"], time: "14 mins", desc: "Slice leftover zucchini and onion into a thick, fluffy egg frittata.", steps: ["Slice zucchini and onion thinly and sauté until tender.", "Pour beaten eggs mixed with a little cheese over the vegetables.", "Cook covered on low heat until set, then slice into wedges."] },
+      { id: 42, name: "Eggplant & Garlic Rice Bowl", icon: "🍆", bgColor: "#f3f0ff", need: ["eggplant", "garlic", "green onion", "rice", "soy sauce"], time: "12 mins", desc: "Soften leftover eggplant with garlic and soy sauce over steamed rice.", steps: ["Slice or cube eggplant and mince garlic.", "Pan-fry eggplant until soft and lightly browned.", "Add garlic, soy sauce, and green onion, toss briefly, and serve over rice."] },
+      { id: 43, name: "Crispy Lettuce & Chicken Salad Wrap", icon: "🥗", bgColor: "#d3f9d8", need: ["lettuce", "chicken", "tortilla", "mayonnaise", "tomato"], time: "7 mins", desc: "Use crisp lettuce leaves and leftover chicken for a fresh, light wrap.", steps: ["Wash crisp lettuce leaves and slice tomato and leftover chicken.", "Spread a light layer of mayonnaise on a tortilla or large lettuce leaf.", "Layer chicken, tomato, and lettuce, roll up, and enjoy."] },
+      { id: 44, name: "Sausage & Potato Skillet", icon: "🌭", bgColor: "#fff4e6", need: ["sausage", "potato", "onion", "bell pepper"], time: "12 mins", desc: "Slice leftover sausages and potatoes for a hearty one-pan meal.", steps: ["Slice leftover sausages, potatoes, onion, and bell pepper.", "Pan-fry potatoes first until golden, then add sausage, onion, and pepper.", "Cook until everything is browned and heated through."] },
+      { id: 45, name: "Edamame & Rice Power Bowl", icon: "🫛", bgColor: "#e6fcf5", need: ["edamame", "rice", "avocado", "eggs", "soy sauce"], time: "8 mins", desc: "A quick plant-and-protein bowl using edamame, rice, and fridge extras.", steps: ["Warm leftover rice and shelled edamame.", "Top with sliced avocado or a fried egg if available.", "Drizzle with a little soy sauce or sesame oil and serve."] },
+      { id: 46, name: "Bean & Cheese Quesadilla Melt", icon: "🫘", bgColor: "#fff3bf", need: ["beans", "cheese", "tortilla", "corn", "tomato"], time: "8 mins", desc: "Turn leftover cooked beans and cheese into a filling quesadilla.", steps: ["Lightly mash leftover beans with a fork and season with salt and pepper.", "Spread beans, cheese, and corn or diced tomato onto a tortilla and fold.", "Toast in a skillet for 2-3 minutes per side until crisp and melted."] },
+      { id: 47, name: "Celery & Tuna Salad Toast", icon: "🥪", bgColor: "#e7f5ff", need: ["celery", "tuna", "bread", "mayonnaise", "lemon"], time: "6 mins", desc: "Add crunchy diced celery to tuna salad and pile onto toasted bread.", steps: ["Finely dice leftover celery stalks.", "Mix drained tuna, celery, mayonnaise, and a squeeze of lemon juice.", "Spoon over toasted bread slices and serve."] },
+      { id: 48, name: "Peanut Butter Banana Toast", icon: "🥜", bgColor: "#fff9db", need: ["peanut butter", "banana", "bread", "honey"], time: "4 mins", desc: "A fast, satisfying snack using peanut butter, banana slices, and bread.", steps: ["Toast bread slices to your liking.", "Spread peanut butter evenly over the warm toast.", "Top with sliced banana and a light drizzle of honey."] },
+      { id: 49, name: "Jam & Yogurt Berry Bowl", icon: "🍓", bgColor: "#fff0f6", need: ["jam", "yogurt", "oats", "berries"], time: "4 mins", desc: "Swirl a spoonful of leftover fruit jam into yogurt and oats.", steps: ["Spoon yogurt into a bowl and add oats or fresh/frozen berries.", "Swirl in a spoonful of fruit jam for natural sweetness.", "Stir or layer and enjoy immediately."] },
+      { id: 50, name: "Citrus Orange & Greens Salad", icon: "🍊", bgColor: "#fff4e6", need: ["orange", "lettuce", "spinach", "nuts", "lemon"], time: "6 mins", desc: "Brighten leafy greens with juicy orange segments and crunch.", steps: ["Peel and segment leftover oranges, and rinse leafy greens.", "Toss greens with orange segments, optional nuts, and a squeeze of lemon.", "Serve fresh as a light side or lunch."] },
+      { id: 51, name: "Dumpling Wrapper Crispy Pizza Bites", icon: "🥟", bgColor: "#ffebe6", need: ["dumpling wrapper", "cheese", "tomato sauce", "tomato"], time: "10 mins", desc: "Turn leftover dumpling wrappers into mini crispy pizza bites.", steps: ["Lay dumpling wrappers flat on a baking sheet or skillet.", "Add a dab of tomato sauce or diced tomato and a pinch of cheese.", "Bake or pan-fry until edges are crisp and cheese melts."] },
+      { id: 52, name: "Spicy Chili & Egg Rice Bowl", icon: "🌶️", bgColor: "#ffe3e3", need: ["peppers", "eggs", "rice", "garlic", "soy sauce"], time: "8 mins", desc: "A bold, quick rice bowl for leftover chili peppers and eggs.", steps: ["Finely chop chili peppers and mince garlic.", "Sauté garlic and chili peppers briefly, then scramble eggs in the pan.", "Spoon over warm rice and finish with a splash of soy sauce."] }
+    ];
+
+    // 4. Procedural Generator: Expands 84 Additional Combinations (136 Total Recipes)
+    function buildExpandedRecipes() {
+      const generated = [];
+      let nextId = 100;
+
+      const riceCombos = [
+        { main: "turkey", veg: "spinach", icon: "🦃", time: "10 mins" },
+        { main: "duck", veg: "leek", icon: "🦆", time: "10 mins" },
+        { main: "lamb", veg: "onion", icon: "🍖", time: "12 mins" },
+        { main: "meatballs", veg: "tomato sauce", icon: "🧆", time: "10 mins" },
+        { main: "crab stick", veg: "eggs", icon: "🦀", time: "8 mins" },
+        { main: "squid", veg: "celery", icon: "🦑", time: "10 mins" },
+        { main: "tempeh", veg: "broccoli", icon: "🧱", time: "12 mins" },
+        { main: "chickpeas", veg: "spinach", icon: "🫘", time: "10 mins" },
+        { main: "lentils", veg: "carrot", icon: "🫘", time: "10 mins" },
+        { main: "bok choy", veg: "mushroom", icon: "🥬", time: "8 mins" },
+        { main: "napa cabbage", veg: "pork", icon: "🥬", time: "10 mins" },
+        { main: "kale", veg: "garlic", icon: "🥬", time: "8 mins" },
+        { main: "enoki mushroom", veg: "beef", icon: "🍄", time: "9 mins" },
+        { main: "asparagus", veg: "shrimp", icon: "🌿", time: "10 mins" },
+        { main: "green beans", veg: "pork", icon: "🫛", time: "10 mins" },
+        { main: "bean sprouts", veg: "tofu", icon: "🌱", time: "8 mins" },
+        { main: "radish", veg: "pork", icon: "🥕", time: "12 mins" },
+        { main: "taro", veg: "mushroom", icon: "🥔", time: "14 mins" },
+        { main: "rice cake", veg: "kimchi", icon: "🍡", time: "10 mins" },
+        { main: "rice cake", veg: "cabbage", icon: "🍡", time: "10 mins" }
+      ];
+
+      riceCombos.forEach(c => {
+        generated.push({
+          id: nextId++,
+          name: `Quick ${capitalize(c.main)} & ${capitalize(c.veg)} Rice Skillet`,
+          icon: c.icon,
+          bgColor: "#eef5f0",
+          need: ["rice", c.main, c.veg, "soy sauce", "garlic"],
+          time: c.time,
+          desc: `A fast one-pan leftover rice skillet rescuing ${c.main} and ${c.veg}.`,
+          steps: [
+            `Slice or chop leftover ${c.main} and ${c.veg} into bite-sized pieces.`,
+            `Sauté garlic in a hot oiled pan for 30 seconds, then stir-fry ${c.main} and ${c.veg} for 3 minutes.`,
+            `Add cold leftover rice, toss with a splash of soy sauce until hot, and serve.`
+          ]
+        });
+      });
+
+      const noodleCombos = [
+        { carb: "udon", main: "chicken", veg: "bok choy", icon: "🍜" },
+        { carb: "udon", main: "beef", veg: "onion", icon: "🍜" },
+        { carb: "udon", main: "tofu", veg: "napa cabbage", icon: "🍜" },
+        { carb: "ramen", main: "eggs", veg: "corn", icon: "🍜" },
+        { carb: "ramen", main: "pork", veg: "bean sprouts", icon: "🍜" },
+        { carb: "ramen", main: "crab stick", veg: "cabbage", icon: "🍜" },
+        { carb: "spaghetti", main: "shrimp", veg: "cherry tomato", icon: "🍝" },
+        { carb: "spaghetti", main: "meatballs", veg: "tomato sauce", icon: "🍝" },
+        { carb: "spaghetti", main: "mushroom", veg: "pesto", icon: "🍝" },
+        { carb: "macaroni", main: "ham", veg: "cheese", icon: "🍝" },
+        { carb: "macaroni", main: "tuna", veg: "corn", icon: "🍝" },
+        { carb: "pasta", main: "chicken", veg: "pesto", icon: "🍝" },
+        { carb: "pasta", main: "salmon", veg: "asparagus", icon: "🍝" },
+        { carb: "pasta", main: "zucchini", veg: "garlic", icon: "🍝" },
+        { carb: "noodles", main: "duck", veg: "green onion", icon: "🍜" },
+        { carb: "noodles", main: "cod", veg: "ginger", icon: "🍜" },
+        { carb: "noodles", main: "squid", veg: "bell pepper", icon: "🍜" },
+        { carb: "noodles", main: "edamame", veg: "carrot", icon: "🍜" }
+      ];
+
+      noodleCombos.forEach(c => {
+        generated.push({
+          id: nextId++,
+          name: `Leftover ${capitalize(c.carb)} with ${capitalize(c.main)} & ${capitalize(c.veg)}`,
+          icon: c.icon,
+          bgColor: "#e7f5ff",
+          need: [c.carb, c.main, c.veg, "garlic"],
+          time: "10 mins",
+          desc: `Revive leftover ${c.carb} in minutes by tossing with ${c.main} and ${c.veg}.`,
+          steps: [
+            `Prep leftover ${c.main} and ${c.veg} into bite-sized pieces.`,
+            `Sauté garlic, ${c.main}, and ${c.veg} in a skillet for 3 minutes.`,
+            `Toss in cooked ${c.carb} with a splash of water or sauce until heated through and glossy.`
+          ]
+        });
+      });
+
+      const bakeryCombos = [
+        { base: "baguette", fill1: "tomato", fill2: "cheese", icon: "🥖" },
+        { base: "baguette", fill1: "garlic", fill2: "butter", icon: "🥖" },
+        { base: "baguette", fill1: "tuna", fill2: "cherry tomato", icon: "🥖" },
+        { base: "croissant", fill1: "ham", fill2: "cheese", icon: "🥐" },
+        { base: "croissant", fill1: "eggs", fill2: "bacon", icon: "🥐" },
+        { base: "croissant", fill1: "banana", fill2: "peanut butter", icon: "🥐" },
+        { base: "bagel", fill1: "cream cheese", fill2: "salmon", icon: "🥯" },
+        { base: "bagel", fill1: "cream cheese", fill2: "cucumber", icon: "🥯" },
+        { base: "bagel", fill1: "eggs", fill2: "cheese", icon: "🥯" },
+        { base: "pita", fill1: "chicken", fill2: "lettuce", icon: "🫓" },
+        { base: "pita", fill1: "chickpeas", fill2: "cucumber", icon: "🫓" },
+        { base: "pita", fill1: "lamb", fill2: "yogurt", icon: "🫓" },
+        { base: "tortilla", fill1: "turkey", fill2: "cheese", icon: "🫓" },
+        { base: "tortilla", fill1: "eggs", fill2: "spinach", icon: "🫓" },
+        { base: "bread", fill1: "cream cheese", fill2: "jam", icon: "🍞" },
+        { base: "bread", fill1: "apple", fill2: "cheese", icon: "🍞" }
+      ];
+
+      bakeryCombos.forEach(c => {
+        generated.push({
+          id: nextId++,
+          name: `Toasted ${capitalize(c.base)} with ${capitalize(c.fill1)} & ${capitalize(c.fill2)}`,
+          icon: c.icon,
+          bgColor: "#fff4e6",
+          need: [c.base, c.fill1, c.fill2],
+          time: "7 mins",
+          desc: `Turn day-old ${c.base} into a crispy café-style toast or melt.`,
+          steps: [
+            `Slice or open your leftover ${c.base}.`,
+            `Layer ${c.fill1} and ${c.fill2} evenly on top or inside.`,
+            `Toast in a skillet, toaster oven, or air fryer for 3-5 minutes until crisp and warm.`
+          ]
+        });
+      });
+
+      const soupAndEggCombos = [
+        { style: "Creamy Soup", base: "pumpkin", extra: "milk", icon: "🎃" },
+        { style: "Creamy Soup", base: "pumpkin", extra: "soy milk", icon: "🎃" },
+        { style: "Creamy Soup", base: "corn", extra: "oat milk", icon: "🌽" },
+        { style: "Creamy Soup", base: "broccoli", extra: "cheese", icon: "🥦" },
+        { style: "Creamy Soup", base: "cauliflower", extra: "cream", icon: "🥦" },
+        { style: "Creamy Soup", base: "mushroom", extra: "milk", icon: "🍄" },
+        { style: "Creamy Soup", base: "taro", extra: "milk", icon: "🥔" },
+        { style: "Creamy Soup", base: "sweet potato", extra: "oat milk", icon: "🍠" },
+        { style: "Fluffy Frittata", base: "asparagus", extra: "cheese", icon: "🥚" },
+        { style: "Fluffy Frittata", base: "enoki mushroom", extra: "green onion", icon: "🥚" },
+        { style: "Fluffy Frittata", base: "kale", extra: "onion", icon: "🥚" },
+        { style: "Fluffy Frittata", base: "cherry tomato", extra: "cheese", icon: "🥚" },
+        { style: "Fluffy Frittata", base: "green beans", extra: "potato", icon: "🥚" },
+        { style: "Fluffy Frittata", base: "crab stick", extra: "corn", icon: "🥚" }
+      ];
+
+      soupAndEggCombos.forEach(c => {
+        const isSoup = c.style === "Creamy Soup";
+        generated.push({
+          id: nextId++,
+          name: `${capitalize(c.base)} & ${capitalize(c.extra)} ${c.style}`,
+          icon: c.icon,
+          bgColor: isSoup ? "#f3e8ff" : "#fff9db",
+          need: isSoup ? [c.base, c.extra, "butter"] : ["eggs", c.base, c.extra],
+          time: "14 mins",
+          desc: isSoup
+            ? `Simmer leftover ${c.base} with ${c.extra} into a velvety zero-waste soup.`
+            : `Whisk leftover ${c.base} and ${c.extra} with eggs for an easy skillet frittata.`,
+          steps: isSoup
+            ? [
+                `Dice leftover ${c.base} into small chunks and simmer until soft.`,
+                `Mash or blend with ${c.extra} and a touch of butter.`,
+                `Season with salt and pepper and serve warm.`
+              ]
+            : [
+                `Sauté chopped ${c.base} in a lightly oiled skillet for 2-3 minutes.`,
+                `Pour beaten eggs and ${c.extra} over the pan.`,
+                `Cook covered on low heat until set, slice, and serve.`
+              ]
+        });
+      });
+
+      const bowlCombos = [
+        { name: "Quinoa & Roasted Veggie Bowl", icon: "🌾", need: ["quinoa", "zucchini", "bell pepper", "lemon"], time: "10 mins" },
+        { name: "Quinoa, Chickpea & Avocado Bowl", icon: "🥑", need: ["quinoa", "chickpeas", "avocado", "tomato"], time: "8 mins" },
+        { name: "Couscous & Tuna Mediterranean Bowl", icon: "🐟", need: ["couscous", "tuna", "cucumber", "lemon"], time: "7 mins" },
+        { name: "Couscous & Leftover Chicken Salad", icon: "🍗", need: ["couscous", "chicken", "cherry tomato", "nuts"], time: "8 mins" },
+        { name: "Brown Rice & Tempeh Teriyaki Bowl", icon: "🧱", need: ["brown rice", "tempeh", "broccoli", "soy sauce"], time: "12 mins" },
+        { name: "Brown Rice & Salmon Kimchi Bowl", icon: "🍣", need: ["brown rice", "salmon", "kimchi", "seaweed"], time: "8 mins" },
+        { name: "Creamy Mango & Yogurt Smoothie", icon: "🥭", need: ["mango", "yogurt", "milk", "honey"], time: "3 mins" },
+        { name: "Tropical Pineapple & Banana Smoothie", icon: "🍍", need: ["pineapple", "banana", "oat milk"], time: "3 mins" },
+        { name: "Berry & Soy Milk Protein Shake", icon: "🍓", need: ["berries", "soy milk", "banana", "oats"], time: "3 mins" },
+        { name: "Warm Spiced Pear & Oat Bowl", icon: "🍐", need: ["pear", "oats", "oat milk", "nuts"], time: "8 mins" },
+        { name: "Apple, Peanut Butter & Oat Crunch", icon: "🍎", need: ["apple", "peanut butter", "oats", "honey"], time: "5 mins" },
+        { name: "Lentil & Tomato Warm Skillet", icon: "🫘", need: ["lentils", "tomato", "onion", "garlic"], time: "10 mins" },
+        { name: "Cheesy Bean & Rice Burrito Bowl", icon: "🫘", need: ["beans", "rice", "cheese", "corn", "avocado"], time: "9 mins" },
+        { name: "Leftover Soup & Dumpling Wrapper Stew", icon: "🥟", need: ["soup", "dumpling wrapper", "bok choy", "green onion"], time: "8 mins" },
+        { name: "Crispy Rice Cake & Soy Stir-Fry", icon: "🍡", need: ["rice cake", "onion", "carrot", "soy sauce"], time: "10 mins" },
+        { name: "Radish & Beef Clear Comfort Soup", icon: "🍲", need: ["radish", "beef", "green onion", "garlic"], time: "15 mins" }
+      ];
+
+      bowlCombos.forEach(b => {
+        generated.push({
+          id: nextId++,
+          name: b.name,
+          icon: b.icon,
+          bgColor: "#f8f9fa",
+          need: b.need,
+          time: b.time,
+          desc: `A practical zero-waste dish combining ${b.need.slice(0, 3).join(", ")}.`,
+          steps: [
+            `Gather and prep your leftover ${b.need.join(", ")}.`,
+            `Combine, warm, or blend the ingredients according to texture.`,
+            `Adjust seasoning to taste and serve immediately to prevent food waste.`
+          ]
+        });
+      });
+
+      return generated;
+    }
+
+    function capitalize(str) {
+      return str.replace(/\b\w/g, ch => ch.toUpperCase());
+    }
+
+    const allRecipes = [...signatureRecipes, ...buildExpandedRecipes()];
+    const menuSelectedSet = new Set();
+
+    document.getElementById("statIngredients").textContent = `🥕 ${ingredientCatalog.length} Ingredients`;
+    document.getElementById("statRecipes").textContent = `🍳 ${allRecipes.length} Recipes`;
+
+    function renderIngredientMenu() {
+      const query = normalizeInputToken(document.getElementById("ingredientMenuSearch").value);
+      const menuContainer = document.getElementById("ingredientMenuList");
+
+      const filteredCatalog = ingredientCatalog.filter(item =>
+        item.key.toLowerCase().includes(query) || item.label.toLowerCase().includes(query)
+      );
+
+      if (filteredCatalog.length === 0) {
+        menuContainer.innerHTML = `<p style="color:#666; margin: 8px;">No exact chip for "${escapeHtml(query)}"—type it in the box below and click <strong>Match & Smart Swap</strong>; our Smart Swap engine will find interchangeable recipes!</p>`;
+      } else {
+        menuContainer.innerHTML = filteredCatalog.map(item => {
+          const isActive = menuSelectedSet.has(item.key);
+          return `
+            <label class="ing-chip ${isActive ? 'active' : ''}" onclick="toggleMenuIngredient('${item.key}', event)">
+              <input type="checkbox" ${isActive ? 'checked' : ''}>
+              ${item.label}
+            </label>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("selectedCountText").textContent =
+        menuSelectedSet.size > 0
+          ? `Selected from menu (${menuSelectedSet.size}): ${Array.from(menuSelectedSet).join(", ")}`
+          : `Selected from menu: 0 of ${ingredientCatalog.length} ingredients`;
+    }
+
+    function toggleMenuIngredient(key, event) {
+      event.preventDefault();
+      if (menuSelectedSet.has(key)) {
+        menuSelectedSet.delete(key);
+      } else {
+        menuSelectedSet.add(key);
+      }
+      renderIngredientMenu();
+      filterRecipes();
+    }
+
+    function clearMenuSelection() {
+      menuSelectedSet.clear();
+      renderIngredientMenu();
+      filterRecipes();
+    }
+
+    function displayRecipes(entries, options = {}) {
+      const { isFiltered = false, noticeHtml = "" } = options;
+      const container = document.getElementById("recipeList");
+      const title = document.getElementById("resultTitle");
+      const noticeArea = document.getElementById("fallbackNoticeArea");
+
+      noticeArea.innerHTML = noticeHtml ? `<div class="fallback-notice">${noticeHtml}</div>` : "";
+      title.textContent = isFiltered
+        ? `2. Matched & Smart-Swapped Recipes (${entries.length} shown)`
+        : `2. Full Zero-Waste Recipe Database (${entries.length} recipes)`;
+
+      const safeEntries = entries && entries.length > 0
+        ? entries
+        : allRecipes.slice(0, 12).map(r => ({ recipe: r, swapNote: null }));
+
+      container.innerHTML = safeEntries.map(entry => {
+        const r = entry.recipe;
+        const hasSwap = Boolean(entry.swapNote);
+        const swapHtml = hasSwap
+          ? `<div class="swap-badge">🔄 Smart Swap: ${escapeHtml(entry.swapNote.text)}</div>`
+          : "";
+        return `
+          <div class="card ${hasSwap ? 'swap-highlight' : ''}">
+            <div class="card-illustration" style="background-color: ${r.bgColor};">${r.icon}</div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="tag">⏱️ ${escapeHtml(r.time)}</span>
+              </div>
+              ${swapHtml}
+              <h3>${escapeHtml(r.name)}</h3>
+              <p><strong>Ingredients:</strong> ${escapeHtml(r.need.join(", "))}</p>
+              <p>${escapeHtml(r.desc)}</p>
+              <button class="card-btn" onclick="openModal(${r.id}, '${hasSwap ? escapeHtml(entry.swapNote.text) : ""}')">View Full Recipe ➔</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterRecipes() {
+      const customText = document.getElementById("customIngredient").value;
+      const customItems = customText
+        .split(/[,，、]+/)
+        .map(item => normalizeInputToken(item))
+        .filter(item => item !== "");
+
+      const allSelected = [...new Set([...menuSelectedSet, ...customItems])];
+
+      if (allSelected.length === 0) {
+        displayRecipes(
+          allRecipes.map(r => ({ recipe: r, swapNote: null })),
+          { isFiltered: false, noticeHtml: "" }
+        );
+        return;
+      }
+
+      const scored = allRecipes
+        .map(r => {
+          let exactHits = 0;
+          let inputSwap = null;
+
+          allSelected.forEach(userItem => {
+            const isExact = r.need.some(recipeIng => recipeIng.toLowerCase() === userItem);
+            if (isExact) {
+              exactHits += 1;
+            } else if (!inputSwap) {
+              const swap = findInputSmartSwap(userItem, r.need);
+              if (swap) inputSwap = swap;
+            }
+          });
+
+          const totalHits = exactHits + (inputSwap ? 1 : 0);
+          if (totalHits === 0) return { recipe: r, score: 0, swapNote: null };
+
+          // If there is no inputSwap yet, automatically check if any unselected ingredient in this recipe can be Smart-Swapped!
+          const swapNote = inputSwap || findMissingIngredientSwap(allSelected, r.need);
+
+          // Prioritize direct input swaps first, then exact hits
+          const score = (inputSwap ? 4 : 0) + exactHits * 3;
+          return {
+            recipe: r,
+            score,
+            swapNote
+          };
+        })
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score);
+
+      if (scored.length > 0) {
+        const swapCount = scored.filter(item => item.swapNote).length;
+        displayRecipes(scored, {
+          isFiltered: true,
+          noticeHtml: swapCount > 0
+            ? `🔄 <strong>Smart Ingredient Substitution Active:</strong> Showing <strong>${swapCount} Smart Swap</strong> tips for your <strong>${escapeHtml(allSelected.join(", "))}</strong> and any missing recipe items!`
+            : ""
+        });
+        return;
+      }
+
+      // Zero-Empty Guarantee fallback
+      const universalIds = [1, 2, 10, 16, 37, 44, 14, 26];
+      const fallbackEntries = allRecipes
+        .filter(r => universalIds.includes(r.id))
+        .map(r => ({
+          recipe: r,
+          swapNote: { type: "fallback", text: `Use your ${allSelected[0]} as a flexible filling` }
+        }));
+
+      displayRecipes(fallbackEntries, {
+        isFiltered: true,
+        noticeHtml: `💡 <strong>Flexible Fridge-Clearers:</strong> You can easily toss <strong>${escapeHtml(allSelected.join(", "))}</strong> into these adaptable base recipes!`
+      });
+    }
+
+    function resetSearch() {
+      menuSelectedSet.clear();
+      document.getElementById("ingredientMenuSearch").value = "";
+      document.getElementById("customIngredient").value = "";
+      renderIngredientMenu();
+      displayRecipes(
+        allRecipes.map(r => ({ recipe: r, swapNote: null })),
+        { isFiltered: false, noticeHtml: "" }
+      );
+    }
+
+    function openModal(id, swapText = "") {
+      const recipe = allRecipes.find(r => r.id === id);
+      if (!recipe) return;
+
+      const swapBanner = swapText
+        ? `<div class="swap-badge" style="margin-top:8px;">🔄 <strong>Smart Swap Tip:</strong> ${swapText}</div>`
+        : "";
+
+      const modalBody = document.getElementById("modalBody");
+      modalBody.innerHTML = `
+        <div style="text-align:center; font-size: 60px; background:${recipe.bgColor}; border-radius:12px; padding:15px; margin-bottom:15px;">${recipe.icon}</div>
+        <span class="tag">⏱️ Prep & Cook Time: ${escapeHtml(recipe.time)}</span>
+        ${swapBanner}
+        <h2 style="margin: 10px 0;">${escapeHtml(recipe.name)}</h2>
+        <p style="color:#555;">${escapeHtml(recipe.desc)}</p>
+        <hr style="border:none; border-top:1px solid #eee; margin:15px 0;">
+        <h4>🛒 Ingredients Needed:</h4>
+        <p style="background:#eef5f0; padding:10px 15px; border-radius:8px; font-weight:bold; color:#2f523a;">${escapeHtml(recipe.need.join(" • "))}</p>
+        <h4>👩‍🍳 Step-by-Step Instructions:</h4>
+        <ol class="modal-steps">
+          ${recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("")}
+        </ol>
+      `;
+      document.getElementById("recipeModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("recipeModal").style.display = "none";
+    }
+
+    function closeModalOnBg(event) {
+      if (event.target.id === "recipeModal") {
+        closeModal();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    renderIngredientMenu();
+    displayRecipes(
+      allRecipes.map(r => ({ recipe: r, swapNote: null })),
+      { isFiltered: false, noticeHtml: "" }
+    );
+  </script>
+
+</body>
+</html>
