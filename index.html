@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_code = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -6,10 +6,16 @@
   <title>Leftover Chef - Smart Zero-Waste Recipe & Smart Swap Engine (SDG 12)</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #fdfbf7; color: #333; line-height: 1.6; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #fdfbf7; color: #333; line-height: 1.65; font-size: 16px; }
+    body.font-sm { font-size: 14.5px; }
+    body.font-lg { font-size: 18px; }
 
     /* Header & Hero Illustration */
-    header { background: linear-gradient(135deg, #3d6b4c 0%, #588b68 100%); color: white; padding: 42px 20px; text-align: center; }
+    header { background: linear-gradient(135deg, #3d6b4c 0%, #588b68 100%); color: white; padding: 42px 20px; text-align: center; position: relative; }
+    .font-toggle { position: absolute; top: 14px; right: 18px; display: flex; gap: 6px; }
+    .font-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.45); border-radius: 6px; padding: 3px 9px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
+    .font-btn:hover, .font-btn.active { background: white; color: #2f523a; }
+
     .hero-content { max-width: 920px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap; }
     .hero-text { flex: 1; min-width: 280px; text-align: left; }
     .hero-text h1 { margin: 0 0 10px 0; font-size: 2.5em; }
@@ -27,28 +33,34 @@
 
     /* Searchable Ingredient Menu */
     .search-menu-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
-    .ingredient-search-input { flex: 1; min-width: 240px; padding: 11px 15px; font-size: 15px; border: 2px solid #4a7c59; border-radius: 8px; outline: none; background: #fafdfb; }
+    .ingredient-search-input { flex: 1; min-width: 240px; padding: 11px 15px; font-size: 0.95em; border: 2px solid #4a7c59; border-radius: 8px; outline: none; background: #fafdfb; }
     .ingredient-search-input:focus { box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.15); }
     .selected-summary { font-size: 0.92em; color: #2f523a; background: #eef5f0; padding: 8px 14px; border-radius: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .ingredients-menu { max-height: 250px; overflow-y: auto; border: 1px solid #e4ece6; border-radius: 10px; padding: 14px; background: #fcfdfb; display: flex; flex-wrap: wrap; gap: 8px; }
-    .ing-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 20px; background: #eef5f0; color: #2b4533; font-size: 13.5px; cursor: pointer; border: 1.5px solid transparent; transition: 0.15s; user-select: none; }
+    .ing-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 20px; background: #eef5f0; color: #2b4533; font-size: 0.86em; cursor: pointer; border: 1.5px solid transparent; transition: 0.15s; user-select: none; }
     .ing-chip:hover { background: #dcebe1; }
     .ing-chip.active { background: #3d6b4c; color: white; border-color: #2f523a; font-weight: bold; }
     .ing-chip input { display: none; }
+
+    /* Storage Tips (Lightweight collapsible) */
+    .storage-details { margin-top: 16px; background: #f4f9f5; border: 1px solid #d5e5da; border-radius: 8px; padding: 10px 14px; font-size: 0.92em; }
+    .storage-details summary { cursor: pointer; font-weight: bold; color: #2f523a; }
+    .storage-details ul { margin: 8px 0 2px 18px; padding: 0; color: #3d5244; }
+    .storage-details li { margin-bottom: 4px; }
 
     /* Custom Text Input */
     .custom-input-group { margin-top: 18px; padding-top: 18px; border-top: 1px dashed #ddd; }
     .custom-input-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #444; }
     .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    input[type="text"].text-box { flex: 1; min-width: 240px; padding: 12px 15px; font-size: 15px; border: 2px solid #dcebe1; border-radius: 8px; outline: none; transition: 0.2s; }
+    input[type="text"].text-box { flex: 1; min-width: 240px; padding: 12px 15px; font-size: 0.95em; border: 2px solid #dcebe1; border-radius: 8px; outline: none; transition: 0.2s; }
     input[type="text"].text-box:focus { border-color: #4a7c59; }
 
-    .btn-primary { background-color: #e07a5f; color: white; border: none; padding: 12px 26px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background-color: #e07a5f; color: white; border: none; padding: 12px 26px; font-size: 1em; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s; }
     .btn-primary:hover { background-color: #d06549; transform: translateY(-1px); }
-    .btn-reset { background-color: #8d99ae; color: white; border: none; padding: 12px 18px; font-size: 15px; border-radius: 8px; cursor: pointer; }
+    .btn-reset { background-color: #8d99ae; color: white; border: none; padding: 12px 18px; font-size: 0.95em; border-radius: 8px; cursor: pointer; }
     .btn-reset:hover { background-color: #768296; }
-    .btn-mini { background: none; border: 1px solid #3d6b4c; color: #3d6b4c; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .btn-mini { background: none; border: 1px solid #3d6b4c; color: #3d6b4c; padding: 4px 10px; border-radius: 6px; font-size: 0.78em; font-weight: bold; cursor: pointer; }
     .btn-mini:hover { background: #3d6b4c; color: white; }
 
     /* Notice Banner (Never Empty) */
@@ -63,8 +75,9 @@
     .card-illustration { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 60px; }
     .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
     .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .tag { background: #4a7c59; color: white; font-size: 12px; padding: 3px 9px; border-radius: 4px; font-weight: bold; }
-    .swap-badge { background: #fff3bf; color: #7c4d00; border: 1px solid #ffd43b; font-size: 12.5px; padding: 7px 10px; border-radius: 6px; margin-bottom: 10px; font-weight: 600; }
+    .tag { background: #4a7c59; color: white; font-size: 0.76em; padding: 3px 9px; border-radius: 4px; font-weight: bold; }
+    .tag-save { background: #e07a5f; color: white; font-size: 0.76em; padding: 3px 9px; border-radius: 4px; font-weight: bold; }
+    .swap-badge { background: #fff3bf; color: #7c4d00; border: 1px solid #ffd43b; font-size: 0.8em; padding: 7px 10px; border-radius: 6px; margin-bottom: 10px; font-weight: 600; }
     .card h3 { margin: 0 0 8px 0; font-size: 1.2em; color: #222; }
     .card p { margin: 0 0 12px 0; font-size: 0.93em; color: #555; }
     .card-btn { margin-top: auto; background: #eef5f0; color: #3d6b4c; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s; }
@@ -72,12 +85,20 @@
 
     /* Modal */
     .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
-    .modal-content { background: white; max-width: 560px; width: 100%; border-radius: 16px; padding: 30px; position: relative; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: popIn 0.25s ease; }
+    .modal-content { background: white; max-width: 580px; width: 100%; border-radius: 16px; padding: 30px; position: relative; max-height: 88vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: popIn 0.25s ease; }
     @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     .close-btn { position: absolute; top: 18px; right: 20px; font-size: 26px; background: none; border: none; color: #888; cursor: pointer; }
     .close-btn:hover { color: #222; }
     .modal-steps { padding-left: 20px; color: #333; }
     .modal-steps li { margin-bottom: 10px; }
+
+    /* Lightweight extras inside Modal */
+    .modal-extra-box { background: #f8fbf9; border: 1px solid #dcebe1; border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 0.9em; }
+    .modal-extra-box h4 { margin: 0 0 6px 0; color: #2f523a; font-size: 0.98em; }
+    .store-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .store-link { display: inline-block; background: white; border: 1px solid #4a7c59; color: #2f523a; padding: 4px 10px; border-radius: 6px; font-size: 0.82em; text-decoration: none; font-weight: bold; }
+    .store-link:hover { background: #4a7c59; color: white; }
+    .note-input { width: 100%; padding: 8px 10px; border: 1px solid #cddcd2; border-radius: 6px; font-family: inherit; font-size: 0.9em; margin-top: 6px; resize: vertical; }
 
     footer { text-align: center; padding: 30px 20px; color: #777; font-size: 0.9em; margin-top: 50px; border-top: 1px solid #eee; }
   </style>
@@ -85,6 +106,11 @@
 <body>
 
   <header>
+    <div class="font-toggle" aria-label="Font size controls">
+      <button type="button" class="font-btn" id="btnFontSm" onclick="setFontSize('sm')">A-</button>
+      <button type="button" class="font-btn active" id="btnFontMd" onclick="setFontSize('md')">A</button>
+      <button type="button" class="font-btn" id="btnFontLg" onclick="setFontSize('lg')">A+</button>
+    </div>
     <div class="hero-content">
       <div class="hero-text">
         <span class="sdg-badge">🌱 UN SDG 12.3: Halve Global Food Waste</span>
@@ -125,6 +151,16 @@
       </div>
 
       <div class="ingredients-menu" id="ingredientMenuList"></div>
+
+      <!-- Lightweight Collapsible Storage Tips -->
+      <details class="storage-details" id="storageTipsBox">
+        <summary>❄️ Quick Storage Tips (click to expand)</summary>
+        <ul id="storageTipsList">
+          <li><strong>Cooked Rice:</strong> Cool quickly and refrigerate up to 2 days (or freeze in portions) for best fried rice.</li>
+          <li><strong>Leafy Greens:</strong> Wrap dry leaves in a paper towel inside a zip bag to keep crisp for 5–7 days.</li>
+          <li><strong>Bread:</strong> Slice and freeze stale bread instead of refrigerating so it stays fresh for toast or croutons.</li>
+        </ul>
+      </details>
 
       <div class="custom-input-group">
         <label for="customIngredient">Or type any ingredients directly (supports Smart Swap & multiple items separated by commas):</label>
@@ -271,6 +307,52 @@
       { key: "nuts", label: "🥜 Nuts" }
     ];
 
+    const storageTipMap = {
+      "rice": "Cool cooked rice quickly and store in an airtight box in the fridge (max 2 days) or freeze flat for fried rice.",
+      "bread": "Keep bread in the freezer instead of the fridge to prevent drying out; toast straight from frozen.",
+      "eggs": "Store eggs on a middle fridge shelf (not the door) in their carton to maintain steady temperature.",
+      "tofu": "Submerge leftover opened tofu in fresh cold water inside a sealed box; change water daily.",
+      "cabbage": "Leave the outer leaves on and wrap in damp paper towel inside a bag to keep crisp for over a week.",
+      "spinach": "Place a dry paper towel inside the bag to absorb excess moisture and prevent slimy leaves.",
+      "bok choy": "Wrap unwashed stalks loosely in paper towel and stand upright in the crisper drawer.",
+      "banana": "Peel and freeze overripe brown-spotted bananas in chunks for smoothies or pancakes.",
+      "green onion": "Store trimmed stalks in a jar with 1–2 cm of water, or chop and freeze in a zip bag.",
+      "mushroom": "Store in a paper bag (not sealed plastic) so mushrooms stay dry and firm.",
+      "milk": "Keep on the back lower shelf (coldest spot) rather than the fridge door.",
+      "oat milk": "Shake well before use and finish within 7–10 days after opening."
+    };
+
+    // Font size switcher
+    function setFontSize(size) {
+      document.body.classList.remove("font-sm", "font-lg");
+      document.querySelectorAll(".font-btn").forEach(b => b.classList.remove("active"));
+      if (size === "sm") {
+        document.body.classList.add("font-sm");
+        document.getElementById("btnFontSm").classList.add("active");
+      } else if (size === "lg") {
+        document.body.classList.add("font-lg");
+        document.getElementById("btnFontLg").classList.add("active");
+      } else {
+        document.getElementById("btnFontMd").classList.add("active");
+      }
+    }
+
+    function updateStorageTips(selectedKeys) {
+      const listEl = document.getElementById("storageTipsList");
+      const matched = selectedKeys.filter(k => storageTipMap[k]);
+      if (matched.length === 0) {
+        listEl.innerHTML = `
+          <li><strong>Cooked Rice:</strong> Cool quickly and refrigerate up to 2 days (or freeze in portions) for best fried rice.</li>
+          <li><strong>Leafy Greens:</strong> Wrap dry leaves in a paper towel inside a zip bag to keep crisp for 5–7 days.</li>
+          <li><strong>Bread:</strong> Slice and freeze stale bread instead of refrigerating so it stays fresh for toast or croutons.</li>
+        `;
+      } else {
+        listEl.innerHTML = matched.slice(0, 6).map(k =>
+          `<li><strong>${capitalize(k)}:</strong> ${escapeHtml(storageTipMap[k])}</li>`
+        ).join("");
+      }
+    }
+
     // Typo & alias normalizer
     const typoAliases = {
       "oat malk": "oat milk",
@@ -307,7 +389,6 @@
       { category: "Sweet Fruits", items: ["banana", "apple", "pear", "mango", "berries", "pineapple", "orange"] }
     ];
 
-    // Check if user's ingredient can substitute a recipe's required ingredient
     function findInputSmartSwap(userIng, recipeNeeds) {
       const alreadyHasExact = recipeNeeds.some(need => need.toLowerCase() === userIng);
       if (alreadyHasExact) return null;
@@ -330,7 +411,6 @@
       return null;
     }
 
-    // ALSO check if the recipe has OTHER ingredients the user did NOT select, and suggest smart swaps for them!
     function findMissingIngredientSwap(allSelected, recipeNeeds) {
       const missingNeeds = recipeNeeds.filter(need => !allSelected.includes(need.toLowerCase()));
       for (const missing of missingNeeds) {
@@ -615,9 +695,14 @@
 
     const allRecipes = [...signatureRecipes, ...buildExpandedRecipes()];
     const menuSelectedSet = new Set();
+    let currentSelectedTokens = [];
 
     document.getElementById("statIngredients").textContent = `🥕 ${ingredientCatalog.length} Ingredients`;
     document.getElementById("statRecipes").textContent = `🍳 ${allRecipes.length} Recipes`;
+
+    function estimateSavings(recipe) {
+      return 70 + (recipe.need.length * 15);
+    }
 
     function renderIngredientMenu() {
       const query = normalizeInputToken(document.getElementById("ingredientMenuSearch").value);
@@ -645,6 +730,8 @@
         menuSelectedSet.size > 0
           ? `Selected from menu (${menuSelectedSet.size}): ${Array.from(menuSelectedSet).join(", ")}`
           : `Selected from menu: 0 of ${ingredientCatalog.length} ingredients`;
+
+      updateStorageTips(Array.from(menuSelectedSet));
     }
 
     function toggleMenuIngredient(key, event) {
@@ -682,6 +769,7 @@
       container.innerHTML = safeEntries.map(entry => {
         const r = entry.recipe;
         const hasSwap = Boolean(entry.swapNote);
+        const estSave = estimateSavings(r);
         const swapHtml = hasSwap
           ? `<div class="swap-badge">🔄 Smart Swap: ${escapeHtml(entry.swapNote.text)}</div>`
           : "";
@@ -691,12 +779,13 @@
             <div class="card-body">
               <div class="tag-row">
                 <span class="tag">⏱️ ${escapeHtml(r.time)}</span>
+                <span class="tag-save">💰 Save ~NT$${estSave}</span>
               </div>
               ${swapHtml}
               <h3>${escapeHtml(r.name)}</h3>
               <p><strong>Ingredients:</strong> ${escapeHtml(r.need.join(", "))}</p>
               <p>${escapeHtml(r.desc)}</p>
-              <button class="card-btn" onclick="openModal(${r.id}, '${hasSwap ? escapeHtml(entry.swapNote.text) : ""}')">View Full Recipe ➔</button>
+              <button class="card-btn" onclick="openModal(${r.id}, '${hasSwap ? escapeHtml(entry.swapNote.text).replace(/'/g, "\\'") : ""}')">View Full Recipe ➔</button>
             </div>
           </div>
         `;
@@ -711,6 +800,7 @@
         .filter(item => item !== "");
 
       const allSelected = [...new Set([...menuSelectedSet, ...customItems])];
+      currentSelectedTokens = allSelected;
 
       if (allSelected.length === 0) {
         displayRecipes(
@@ -738,10 +828,7 @@
           const totalHits = exactHits + (inputSwap ? 1 : 0);
           if (totalHits === 0) return { recipe: r, score: 0, swapNote: null };
 
-          // If there is no inputSwap yet, automatically check if any unselected ingredient in this recipe can be Smart-Swapped!
           const swapNote = inputSwap || findMissingIngredientSwap(allSelected, r.need);
-
-          // Prioritize direct input swaps first, then exact hits
           const score = (inputSwap ? 4 : 0) + exactHits * 3;
           return {
             recipe: r,
@@ -763,7 +850,6 @@
         return;
       }
 
-      // Zero-Empty Guarantee fallback
       const universalIds = [1, 2, 10, 16, 37, 44, 14, 26];
       const fallbackEntries = allRecipes
         .filter(r => universalIds.includes(r.id))
@@ -780,6 +866,7 @@
 
     function resetSearch() {
       menuSelectedSet.clear();
+      currentSelectedTokens = [];
       document.getElementById("ingredientMenuSearch").value = "";
       document.getElementById("customIngredient").value = "";
       renderIngredientMenu();
@@ -789,28 +876,71 @@
       );
     }
 
+    function saveRecipeNote(id) {
+      const val = document.getElementById("recipeNoteInput").value;
+      localStorage.setItem("lc_note_" + id, val);
+      const status = document.getElementById("noteSavedMsg");
+      if (status) {
+        status.textContent = "Saved!";
+        setTimeout(() => { status.textContent = ""; }, 1800);
+      }
+    }
+
     function openModal(id, swapText = "") {
       const recipe = allRecipes.find(r => r.id === id);
       if (!recipe) return;
 
       const swapBanner = swapText
-        ? `<div class="swap-badge" style="margin-top:8px;">🔄 <strong>Smart Swap Tip:</strong> ${swapText}</div>`
+        ? `<div class="swap-badge" style="margin-top:8px;">🔄 <strong>Smart Swap Tip:</strong> ${escapeHtml(swapText)}</div>`
         : "";
+
+      const missingList = currentSelectedTokens.length > 0
+        ? recipe.need.filter(n => !currentSelectedTokens.includes(n.toLowerCase()))
+        : [];
+      const estSave = estimateSavings(recipe);
+      const savedNote = localStorage.getItem("lc_note_" + id) || "";
+
+      const missingHtml = missingList.length > 0
+        ? `<p style="margin:4px 0;"><strong>Missing items:</strong> ${escapeHtml(missingList.join(", "))}</p>`
+        : `<p style="margin:4px 0;"><strong>Missing items:</strong> ${currentSelectedTokens.length > 0 ? "None — you have everything!" : "Select ingredients first to auto-check what's missing."}</p>`;
 
       const modalBody = document.getElementById("modalBody");
       modalBody.innerHTML = `
         <div style="text-align:center; font-size: 60px; background:${recipe.bgColor}; border-radius:12px; padding:15px; margin-bottom:15px;">${recipe.icon}</div>
-        <span class="tag">⏱️ Prep & Cook Time: ${escapeHtml(recipe.time)}</span>
+        <div class="tag-row">
+          <span class="tag">⏱️ Prep & Cook Time: ${escapeHtml(recipe.time)}</span>
+          <span class="tag-save">💰 Est. Savings: ~NT$${estSave} vs. takeout</span>
+        </div>
         ${swapBanner}
         <h2 style="margin: 10px 0;">${escapeHtml(recipe.name)}</h2>
         <p style="color:#555;">${escapeHtml(recipe.desc)}</p>
         <hr style="border:none; border-top:1px solid #eee; margin:15px 0;">
         <h4>🛒 Ingredients Needed:</h4>
         <p style="background:#eef5f0; padding:10px 15px; border-radius:8px; font-weight:bold; color:#2f523a;">${escapeHtml(recipe.need.join(" • "))}</p>
+
+        <div class="modal-extra-box">
+          <h4>🛍️ Missing List & Nearby Grocery Stores</h4>
+          ${missingHtml}
+          <div class="store-links">
+            <a class="store-link" href="https://www.google.com/maps/search/PX+Mart+全聯" target="_blank" rel="noopener">PX Mart (全聯)</a>
+            <a class="store-link" href="https://www.google.com/maps/search/Carrefour+家樂福" target="_blank" rel="noopener">Carrefour (家樂福)</a>
+            <a class="store-link" href="https://www.google.com/maps/search/supermarket+near+me" target="_blank" rel="noopener">Nearby Supermarket</a>
+          </div>
+        </div>
+
         <h4>👩‍🍳 Step-by-Step Instructions:</h4>
         <ol class="modal-steps">
           ${recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("")}
         </ol>
+
+        <div class="modal-extra-box">
+          <h4>📝 Personal / Shared Cooking Note</h4>
+          <textarea id="recipeNoteInput" class="note-input" rows="2" placeholder="Write a tip or tweak you tried for next time...">${escapeHtml(savedNote)}</textarea>
+          <div style="margin-top:6px; display:flex; align-items:center; gap:10px;">
+            <button type="button" class="btn-mini" onclick="saveRecipeNote(${recipe.id})">Save Note</button>
+            <span id="noteSavedMsg" style="font-size:0.82em; color:#3d6b4c; font-weight:bold;"></span>
+          </div>
+        </div>
       `;
       document.getElementById("recipeModal").style.display = "flex";
     }
@@ -842,3 +972,8 @@
 
 </body>
 </html>
+'''
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+print("Saved index.html successfully, bytes:", len(html_code))
